@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Vịt Quay Tỳ Bà</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="admin-body">
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>🔐 Admin</h1>
+      <p style="text-align:center;color:#666;margin-bottom:20px;font-size:14px">Vịt Quay Tỳ Bà</p>
+      <div id="login-alert"></div>
+      <div class="form-group">
+        <label>Mật khẩu quản trị</label>
+        <input type="password" id="admin-password" placeholder="Nhập mật khẩu" />
+      </div>
+      <button class="btn" style="width:100%" id="btn-login">Đăng nhập</button>
+      <p style="font-size:12px;color:#999;margin-top:16px;text-align:center">
+        Mặc định: <code>tyba2024</code> — Hãy đổi ngay sau khi đăng nhập.
+      </p>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="admin-app" class="hidden">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="admin-logo">🍗 Vịt Quay Tỳ Bà</div>
+        <nav class="admin-nav">
+          <a href="#" data-admin="orders" class="active">
+            Đơn hàng <span class="badge-count" id="order-badge" style="display:none">0</span>
+          </a>
+          <a href="#" data-admin="dishes">Món ăn</a>
+          <a href="#" data-admin="categories">Nhóm món</a>
+          <a href="#" data-admin="settings">Cài đặt</a>
+          <a href="#" id="btn-logout" style="margin-top:24px;color:#f88">Đăng xuất</a>
+          <a href="index.html" target="_blank" style="color:#8cf">Xem trang khách →</a>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-header">
+          <h2 id="admin-title">Đơn hàng</h2>
+          <div class="flex gap-8 items-center">
+            <span class="realtime-dot"></span>
+            <span style="font-size:13px;color:#666">Realtime</span>
+            <button class="btn btn-sm btn-outline" id="btn-refresh">Làm mới</button>
+          </div>
+        </div>
+
+        <!-- ORDERS -->
+        <div id="admin-orders" class="admin-panel">
+          <div class="admin-card">
+            <div class="flex justify-between items-center mb-16">
+              <strong>Danh sách đơn hàng (mới nhất trước)</strong>
+              <select id="filter-status" style="padding:6px 10px;border-radius:8px;border:1px solid #ddd">
+                <option value="all">Tất cả</option>
+                <option value="new">Mới</option>
+                <option value="processing">Đang xử lý</option>
+                <option value="done">Hoàn thành</option>
+                <option value="cancelled">Đã hủy</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="admin-table" id="orders-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Khách</th>
+                    <th>Món</th>
+                    <th>Tổng</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="orders-empty" class="empty-state hidden">
+              <p>Chưa có đơn hàng nào.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DISHES -->
+        <div id="admin-dishes" class="admin-panel hidden">
+          <div class="admin-card">
+            <div class="flex justify-between items-center mb-16">
+              <strong>Quản lý món ăn</strong>
+              <button class="btn btn-sm" id="btn-add-dish">+ Thêm món</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="admin-table" id="dishes-table">
+                <thead>
+                  <tr>
+                    <th>Ảnh</th>
+                    <th>Tên món</th>
+                    <th>Giá</th>
+                    <th>Nhóm</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div id="dishes-empty" class="empty-state">
+              <p>Chưa có món nào. Hãy thêm món đầu tiên.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORIES -->
+        <div id="admin-categories" class="admin-panel hidden">
+          <div class="admin-card">
+            <div class="flex justify-between items-center mb-16">
+              <strong>Nhóm món (phân loại)</strong>
+              <button class="btn btn-sm" id="btn-add-cat">+ Thêm nhóm</button>
+            </div>
+            <div id="cat-list"></div>
+            <div id="cats-empty" class="empty-state">
+              <p>Chưa có nhóm nào. Tạo nhóm để phân loại món (ví dụ: Vịt quay, Lẩu, Đồ uống...).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="admin-settings" class="admin-panel hidden">
+          <div class="admin-card">
+            <h3 style="margin-bottom:16px">Thông tin quán & liên hệ</h3>
+            <div class="form-group">
+              <label>Tên quán</label>
+              <input type="text" id="set-name" />
+            </div>
+            <div class="form-group">
+              <label>Địa chỉ</label>
+              <input type="text" id="set-address" />
+            </div>
+            <div class="form-group">
+              <label>Số điện thoại</label>
+              <input type="text" id="set-phone" />
+            </div>
+            <div class="form-group">
+              <label>Zalo (số điện thoại)</label>
+              <input type="text" id="set-zalo" placeholder="0962321683" />
+            </div>
+            <div class="form-group">
+              <label>Telegram (username hoặc link)</label>
+              <input type="text" id="set-telegram" placeholder="@username hoặc https://t.me/..." />
+            </div>
+            <div class="form-group">
+              <label>Facebook / Messenger (username page hoặc link m.me)</label>
+              <input type="text" id="set-facebook" placeholder="username hoặc https://m.me/..." />
+            </div>
+            <button class="btn" id="btn-save-settings">Lưu cài đặt</button>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin-bottom:16px">Bảo mật Admin</h3>
+            <div class="form-group">
+              <label>Mật khẩu hiện tại</label>
+              <input type="password" id="set-old-pass" />
+            </div>
+            <div class="form-group">
+              <label>Mật khẩu mới</label>
+              <input type="password" id="set-new-pass" />
+            </div>
+            <button class="btn btn-outline" id="btn-change-pass">Đổi mật khẩu</button>
+            <div id="pass-alert" class="mt-16"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Dish form -->
+  <div id="modal-dish" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="modal-dish-title">Thêm món</h3>
+      <input type="hidden" id="dish-id" />
+      <div class="form-group">
+        <label>Tên món *</label>
+        <input type="text" id="dish-name" />
+      </div>
+      <div class="form-group">
+        <label>Giá (VNĐ) *</label>
+        <input type="number" id="dish-price" min="0" step="1000" />
+      </div>
+      <div class="form-group">
+        <label>Nhóm</label>
+        <select id="dish-category"></select>
+      </div>
+      <div class="form-group">
+        <label>Mô tả</label>
+        <textarea id="dish-desc" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Ghi chú / Badge (vd: Da giòn, Hot)</label>
+        <input type="text" id="dish-note" />
+      </div>
+      <div class="form-group">
+        <label>Hình ảnh</label>
+        <input type="file" id="dish-image" accept="image/*" />
+        <div id="dish-image-preview" style="margin-top:8px"></div>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="dish-available" checked /> Đang bán</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="btn-cancel-dish">Hủy</button>
+        <button class="btn" id="btn-save-dish">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
